@@ -18,8 +18,8 @@ async fn redis(
     ptr: Arc<Mutex<Box<HashMap<String, String>>>>,
 ) -> Result<Response<BoxBody<Bytes, hyper::Error>>, hyper::Error> {
     match (req.method(), req.uri().path()) {
-        (&Method::GET, "/") => Ok(Response::new(full("Welcome to Redis but in Rust!"))),
-        (&Method::POST, "/set-key") => {
+        (&Method::GET, "/redis-rs") => Ok(Response::new(full("Welcome to Redis but in Rust!"))),
+        (&Method::POST, "/redis-rs/set-key") => {
             let mut data = ptr.lock().await;
             let b = req.collect().await?.to_bytes();
             let params = form_urlencoded::parse(b.as_ref())
@@ -47,8 +47,28 @@ async fn redis(
             Ok(solid)
             // Ok(Response::new(empty())
         }
+        (&Method::POST, "/redis-rs/delete-key") => {
+            let mut data = ptr.lock().await;
+            let b = req.collect().await?.to_bytes();
+            let params = form_urlencoded::parse(b.as_ref())
+                .into_owned()
+                .collect::<HashMap<String, String>>();
+            let key = if let Some(n) = params.get("key") {
+                n
+            } else {
+                return Ok(Response::builder()
+                    .status(StatusCode::UNPROCESSABLE_ENTITY)
+                    .body(full("MISSING Parameter : key"))
+                    .expect("constant status won't error"));
+            };
+            db::deleteKeyValue(&mut data, key.to_string());
+            let mut solid = Response::new(empty());
+            *solid.status_mut() = StatusCode::OK;
+            Ok(solid)
+            // Ok(Response::new(empty())
+        }
 
-        (&Method::GET, "/get-key") => {
+        (&Method::GET, "/redis-rs/get-key") => {
             let mut data = ptr.lock().await;
             let b = req.collect().await?.to_bytes();
             let params = form_urlencoded::parse(b.as_ref())

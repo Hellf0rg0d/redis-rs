@@ -15,3 +15,8 @@ pub fn getKeyValue<'a>(ptr: &'a Box<HashMap<String, String>>, key: &str) -> Opti
     println!("value of {:?} => {:?}", key, result);
     result
 }
+pub fn deleteKeyValue(ptr: &mut Box<HashMap<String, String>>, key: String) {
+    // println!("delete {:?} : ", key);
+    // let k = key;
+    ptr.remove(&key);
+}
